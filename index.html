@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rehan's Collection</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+  body { background: #f5f5f5; color: #111; }
+  header { background: #000; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+  .logo { font-size: 20px; font-weight: bold; }
+  .cart-btn { background: #fff; color: #000; border: none; padding: 8px 14px; font-weight: bold; border-radius: 4px; cursor: pointer; }
+  .hero { background: #1a1a1a; color: #fff; text-align: center; padding: 40px 16px; }
+  .hero h1 { font-size: 28px; margin-bottom: 8px; }
+  .hero p { color: #ccc; font-size: 14px; }
+  .container { max-width: 960px; margin: 24px auto; padding: 0 14px; }
+  .title { text-align: center; font-size: 22px; margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+  .card { background: #fff; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; text-align: center; padding-bottom: 14px; }
+  .card img { width: 100%; height: 190px; object-fit: cover; background: #eee; display: block; }
+  .card h3 { font-size: 16px; margin: 10px 8px 4px; }
+  .price { font-weight: bold; color: #444; margin-bottom: 10px; }
+  .btn { background: #000; color: #fff; border: none; padding: 10px 14px; width: 86%; border-radius: 4px; font-size: 14px; cursor: pointer; }
+  .modal-bg { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); z-index: 200; justify-content: center; align-items: center; padding: 14px; }
+  .box { background: #fff; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; border-radius: 8px; padding: 18px; }
+  .box-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; padding-bottom: 8px; margin-bottom: 12px; }
+  .close { background: none; border: none; font-size: 24px; cursor: pointer; }
+  .cart-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding: 8px 0; font-size: 14px; }
+  .rm { background: #d9534f; color: #fff; border: none; padding: 4px 8px; border-radius: 3px; font-size: 12px; cursor: pointer; }
+  .total-row { display: flex; justify-content: space-between; font-weight: bold; font-size: 16px; margin: 12px 0; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+  .field input, .field select, .field textarea { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+  .note { background: #f2f2f2; border-left: 3px solid #000; padding: 8px; font-size: 13px; margin-bottom: 12px; }
+  .done { background: #f8f8f8; border: 1px solid #ccc; padding: 14px; border-radius: 6px; font-size: 14px; line-height: 1.6; display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Rehan's Collection</div>
+  <button class="cart-btn" onclick="openCart()">Cart (<span id="count">0</span>)</button>
+</header>
+
+<section class="hero">
+  <h1>Rehan's Collection</h1>
+  <p>Minimalist Fashion Accessories &bull; Cash On Delivery Only</p>
+</section>
+
+<div class="container">
+  <h2 class="title">Featured Products</h2>
+  <div class="grid">
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=400&q=80" alt="Watch">
+      <h3>Classic Matte Black Watch</h3>
+      <div class="price">Rs. 2500</div>
+      <button class="btn" onclick="addItem('Classic Matte Black Watch', 2500)">Add To Cart</button>
+    </div>
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=400&q=80" alt="Wallet">
+      <h3>Genuine Leather Wallet</h3>
+      <div class="price">Rs. 1200</div>
+      <button class="btn" onclick="addItem('Genuine Leather Wallet', 1200)">Add To Cart</button>
+    </div>
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1599643478514-4a4845a65446?auto=format&fit=crop&w=400&q=80" alt="Chain">
+      <h3>Minimalist Silver Chain</h3>
+      <div class="price">Rs. 850</div>
+      <button class="btn" onclick="addItem('Minimalist Silver Chain', 850)">Add To Cart</button>
+    </div>
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=400&q=80" alt="Sunglasses">
+      <h3>Polarized Sunglasses</h3>
+      <div class="price">Rs. 1500</div>
+      <button class="btn" onclick="addItem('Polarized Sunglasses', 1500)">Add To Cart</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cart Modal -->
+<div class="modal-bg" id="cartBg">
+  <div class="box">
+    <div class="box-head">
+      <h3>Your Cart</h3>
+      <button class="close" onclick="closeCart()">&times;</button>
+    </div>
+    <div id="cartList"><p>Your Cart Is Empty.</p></div>
+    <div class="total-row">
+      <span>Subtotal:</span>
+      <span>Rs. <span id="cartTotal">0</span></span>
+    </div>
+    <button class="btn" style="width:100%;" onclick="openCheckout()">Buy Now</button>
+  </div>
+</div>
+
+<!-- Checkout Modal -->
+<div class="modal-bg" id="checkBg">
+  <div class="box">
+    <div class="box-head">
+      <h3>Checkout (Cash On Delivery)</h3>
+      <button class="close" onclick="closeCheckout()">&times;</button>
+    </div>
+
+    <form id="orderForm" onsubmit="submitOrder(event)">
+      <div class="field">
+        <label>Full Name *</label>
+        <input type="text" id="cName" required placeholder="Enter Your Full Name">
+      </div>
+      <div class="field">
+        <label>Phone Number *</label>
+        <input type="tel" id="cPhone" required placeholder="03XX-XXXXXXX">
+      </div>
+      <div class="field">
+        <label>Email Address *</label>
+        <input type="email" id="cEmail" required placeholder="Name@Example.com">
+      </div>
+      <div class="field">
+        <label>Shipping Method *</label>
+        <select id="cShip" onchange="calcTotal()">
+          <option value="250">Standard Delivery (3-5 Days) - Rs. 250</option>
+          <option value="450">Express Delivery (1-2 Days) - Rs. 450</option>
+          <option value="0">Store Pickup - Free</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>City *</label>
+        <input type="text" id="cCity" required placeholder="Enter Your City">
+      </div>
+      <div class="field">
+        <label>Full Street Address *</label>
+        <textarea id="cAddr" rows="2" required placeholder="House Number, Street, Area"></textarea>
+      </div>
+      <div class="field">
+        <label>Order Note</label>
+        <input type="text" id="cNote" placeholder="Optional Delivery Instructions">
+      </div>
+      <div class="note">Payment Method: <b>Cash On Delivery Only</b>. Pay When You Receive Your Order.</div>
+      <div class="total-row">
+        <span>Grand Total:</span>
+        <span>Rs. <span id="grandTotal">0</span></span>
+      </div>
+      <button type="submit" class="btn" style="width:100%;" id="orderBtn">Place Order</button>
+    </form>
+
+    <div class="done" id="doneBox"></div>
+  </div>
+</div>
+
+<script>
+  var OWNER_EMAIL = "your-email@example.com";
+  var cart = [];
+
+  function addItem(name, price) {
+    cart.push({ name: name, price: price });
+    renderCart();
+  }
+
+  function removeItem(i) {
+    cart.splice(i, 1);
+    renderCart();
+  }
+
+  function getSub() {
+    var s = 0;
+    for (var i = 0; i < cart.length; i++) { s = s + cart[i].price; }
+    return s;
+  }
+
+  function renderCart() {
+    document.getElementById("count").innerHTML = cart.length;
+    document.getElementById("cartTotal").innerHTML = getSub();
+    var box = document.getElementById("cartList");
+    if (cart.length === 0) {
+      box.innerHTML = "<p>Your Cart Is Empty.</p>";
+      return;
+    }
+    var h = "";
+    for (var i = 0; i < cart.length; i++) {
+      h = h + "<div class='cart-row'><span>" + cart[i].name + " - Rs. " + cart[i].price + "</span><button class='rm' onclick='removeItem(" + i + ")'>Remove</button></div>";
+    }
+    box.innerHTML = h;
+  }
+
+  function openCart() { document.getElementById("cartBg").style.display = "flex"; }
+  function closeCart() { document.getElementById("cartBg").style.display = "none"; }
+
+  function openCheckout() {
+    if (cart.length === 0) { alert("Please Add A Product To Cart First."); return; }
+    closeCart();
+    document.getElementById("orderForm").style.display = "block";
+    document.getElementById("doneBox").style.display = "none";
+    calcTotal();
+    document.getElementById("checkBg").style.display = "flex";
+  }
+
+  function closeCheckout() { document.getElementById("checkBg").style.display = "none"; }
+
+  function calcTotal() {
+    var ship = parseInt(document.getElementById("cShip").value, 10) || 0;
+    document.getElementById("grandTotal").innerHTML = getSub() + ship;
+  }
+
+  function submitOrder(e) {
+    e.preventDefault();
+    var name = document.getElementById("cName").value;
+    var phone = document.getElementById("cPhone").value;
+    var email = document.getElementById("cEmail").value;
+    var city = document.getElementById("cCity").value;
+    var addr = document.getElementById("cAddr").value;
+    var note = document.getElementById("cNote").value || "None";
+    var shipSel = document.getElementById("cShip");
+    var shipFee = parseInt(shipSel.value, 10) || 0;
+    var shipText = shipSel.options[shipSel.selectedIndex].text;
+    var total = getSub() + shipFee;
+    var orderId = "RC-" + Math.floor(100000 + Math.random() * 900000);
+
+    var itemsText = "";
+    for (var i = 0; i < cart.length; i++) {
+      itemsText += (i + 1) + ". " + cart[i].name + " (Rs. " + cart[i].price + ")\n";
+    }
+
+    var done = document.getElementById("doneBox");
+    done.innerHTML = "<b>Order Confirmed!</b><br>Order ID: <b>" + orderId + "</b><br>Name: " + name + "<br>Phone: " + phone + "<br>City: " + city + "<br>Payment: Cash On Delivery<br>Total: <b>Rs. " + total + "</b>";
+    document.getElementById("orderForm").style.display = "none";
+    done.style.display = "block";
+
+    if (OWNER_EMAIL !== "your-email@example.com") {
+      fetch("https://formsubmit.co/ajax/" + encodeURIComponent(OWNER_EMAIL), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          _subject: "New COD Order - Rehan's Collection (" + orderId + ")",
+          Order_ID: orderId, Name: name, Phone: phone, Email: email,
+          Shipping: shipText, City: city, Address: addr, Note: note,
+          Items: itemsText, Total: "Rs. " + total, Payment: "Cash On Delivery"
+        })
+      });
+    }
+
+    cart = [];
+    renderCart();
+  }
+</script>
+</body>
+</html>
